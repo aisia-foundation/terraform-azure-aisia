@@ -28,12 +28,12 @@ provider "azurerm" {
 module "aisia_aks" {
   # Registre HCP privé (nécessite credentials) :
   #   source  = "aisia-foundation/aisia/azure"
-  #   version = "6.14.50"
+  #   version = "6.14.51"
   source = "../../"
 
   org_id      = "acme"
   service_key = "C1"
-  image_tag   = "v6.14.50"
+  image_tag   = "v6.14.51"
   tier        = "saas"
 
   location       = "francecentral"
@@ -72,8 +72,8 @@ module "aisia_aks" {
 #
 # module "aisia_app" {
 #   source  = "aisia-foundation/cluster/aisia"
-#   version = "6.14.50"
-#   image_tag = "v6.14.50"
+#   version = "6.14.51"
+#   image_tag = "v6.14.51"
 #   tier      = "saas"
 #   domain    = "acme.aisia.fr"
 # }
