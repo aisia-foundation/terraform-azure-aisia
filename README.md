@@ -8,7 +8,7 @@
 
 # terraform-azure-aisia
 
-> **v6.14.50** · code **v6.14.51** (worktree candidat non tagué), registry/images LIVE encore **v6.14.50** — module registry — bootstrap Azure + substrat AISIA
+> **v6.14.52** — module registry — bootstrap Azure + substrat AISIA
 
 ## Cœur d'AISIA (identité produit)
 
@@ -24,13 +24,12 @@ puis cloud si nécessaire — via `BanditRouter`, pas un simple reverse-proxy.
 | vs proxy LLM | AISIA |
 |--------------|-------|
 | 1 provider fixe | **174** moteurs IA |
-| Catalogue modèles | **31133** modèles |
+| Catalogue modèles | **7551** modèles en référence (sans doublon, cloud et local) |
 | Modèles locaux configurés (`enabled: true`) | **26** / 103 catalogués |
 | Stateless | Qdrant + audit AI Act + multi-tenant |
-| SaaS opaque | Déployable Swarm/K8s — runtime **v6.14.50** · code **v6.14.51** |
+| SaaS opaque | Déployable Swarm/K8s |
 
-Documentation : [README racine](../../../../README.md) ·
-[Product Identity](../../../../specification/03-Project-State/Product-Identity-AISIA.md)
+Documentation : [aisia.fr/docs](https://aisia.fr/docs)
 
 Pages publiques : [passerelle IA](https://aisia.fr/passerelle-ia) ·
 [proxy LLM](https://aisia.fr/proxy-llm) ·
@@ -83,11 +82,11 @@ provider "kubernetes" {
 # L1 — substrat AKS
 module "aisia_aks" {
   source  = "aisia-foundation/aisia/azure"
-  version = "6.14.51"
+  version = "6.14.52"
 
   org_id      = "acme"
   service_key = "C1"
-  image_tag   = "v6.14.51"
+  image_tag   = "v6.14.52"
 
   location       = "francecentral"
   resource_group = "aisia-acme-rg"
@@ -101,9 +100,9 @@ module "aisia_aks" {
 # L2 — déploiement AISIA sur AKS
 module "aisia_app" {
   source  = "aisia-foundation/cluster/aisia"
-  version = "6.14.51"
+  version = "6.14.52"
 
-  image_tag = "v6.14.51"
+  image_tag = "v6.14.52"
   tier      = "saas"
   domain    = "acme.aisia.fr"
 }
@@ -120,7 +119,7 @@ module "aisia_app" {
 | `profile` | Profil de dimensionnement (S \| M \| L \| XL) | `string` | `"S"` | non |
 | `node_count` | Nombre de nœuds du pool système AKS | `number` | `1` | non |
 | `image_registry` | Registry des images AISIA | `string` | `"registry.aisia.fr"` | non |
-| `image_tag` | Tag d'image AISIA (pour tagging Azure) | `string` | `"v6.14.51"` | non |
+| `image_tag` | Tag d'image AISIA (pour tagging Azure) | `string` | `"v6.14.52"` | non |
 | `domain` | Domaine custom (vide = *.aisia.fr) | `string` | `""` | non |
 | `tier` | Offre tarifaire (saas \| baas \| paas) | `string` | `"saas"` | non |
 | `gpu_enabled` | Provisionner un node pool GPU (Standard_NC4as_T4_v3) | `bool` | `false` | non |
@@ -263,7 +262,7 @@ Quota GPU du compte, disponibilité du type dans la région/zone, pilote réelle
 | `profile` | `string` | `"S"` | Profil de dimensionnement (S | M | L | XL). |
 | `node_count` | `number` | `1` | Nombre de nœuds du pool système AKS. |
 | `image_registry` | `string` | `"registry.aisia.fr"` | Registry des images AISIA (utilisé pour le tagging ; l'app est déployée via terraform-aisia-cluster). |
-| `image_tag` | `string` | `"v6.14.51"` | Tag d'image AISIA à déployer (utilisé pour le tagging Azure). |
+| `image_tag` | `string` | `"v6.14.52"` | Tag d'image AISIA à déployer (utilisé pour le tagging Azure). |
 | `domain` | `string` | `""` | Domaine custom de l'org (vide = *.aisia.fr). |
 | `tier` | `string` | `"saas"` | Offre tarifaire AISIA (saas | baas | paas). |
 | `gpu_enabled` | `bool` | `false` | Provisionner un node pool GPU (Standard_NC4as_T4_v3 par défaut). |
@@ -307,26 +306,25 @@ Quota GPU du compte, disponibilité du type dans la région/zone, pilote réelle
 - **Référence API** : [aisia.fr/docs/api](https://aisia.fr/docs/api)
 - **Provider Terraform** : [aisia-foundation/aisia](https://registry.terraform.io/providers/aisia-foundation/aisia/latest/docs)
 - **Guide d'implémentation** : [getting-started](https://registry.terraform.io/providers/aisia-foundation/aisia/latest/docs/guides/getting-started)
-- **Version module / code** : **v6.14.51**
-- **PROD LIVE documentaire** : **v6.14.50** (runtime cluster ; distinct du tag module)
+- **Version du module** : **v6.14.52**
 
 <!-- TF-REGISTRY-STATUS -->
-## Statut publication registry (honnête)
+## Version et registre public
 
-> Mesuré à la régénération docs · **version code TF** **v6.14.51** (`VERSION` modules + provider) · PROD LIVE documentaire **v6.14.50**.
+Cette page documente la version **v6.14.52**, commune au provider et aux modules. La page du registre indique la dernière version publiée.
 
-| Artefact | Repo | Public registry.terraform.io |
-|----------|------|------------------------------|
-| Provider `aisia-foundation/aisia` | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-aisia-cluster` (`cluster/aisia`) | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-aisia-swarm` (`swarm/aisia`) | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-aws-aisia` (`aisia/aws`) | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-azure-aisia` (`aisia/azure`) | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-google-aisia` (`aisia/google`) | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-ovh-aisia` (`aisia/ovh`) | `6.14.51` | **6.14.50** ❌ écart |
-| Module `terraform-scaleway-aisia` (`aisia/scaleway`) | `6.14.51` | **6.14.50** ❌ écart |
+| Artefact | Registre public |
+|----------|-----------------|
+| Provider `aisia-foundation/aisia` | [page du registre](https://registry.terraform.io/providers/aisia-foundation/aisia/latest/docs) |
+| Module `terraform-aisia-cluster` (`aisia-foundation/cluster/aisia`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/cluster/aisia/latest) |
+| Module `terraform-aisia-swarm` (`aisia-foundation/swarm/aisia`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/swarm/aisia/latest) |
+| Module `terraform-aws-aisia` (`aisia-foundation/aisia/aws`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/aisia/aws/latest) |
+| Module `terraform-azure-aisia` (`aisia-foundation/aisia/azure`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/aisia/azure/latest) |
+| Module `terraform-google-aisia` (`aisia-foundation/aisia/google`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/aisia/google/latest) |
+| Module `terraform-ovh-aisia` (`aisia-foundation/aisia/ovh`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/aisia/ovh/latest) |
+| Module `terraform-scaleway-aisia` (`aisia-foundation/aisia/scaleway`) | [page du registre](https://registry.terraform.io/modules/aisia-foundation/aisia/scaleway/latest) |
 
-HCP privé (`app.terraform.io/AISIA`) : modules + provider publiés via `scripts/ops/publish_terraform.sh --apply` (mesuré hors ce tableau). Le module Google public se vérifie sur l'API registry avant d'écrire une couverture. Une version publiée ne dit pas que le produit est complet.
+Une version publiée ne dit pas que le produit est complet.
 
 **Niveau de preuve** : seuls `terraform validate` et `terraform plan` sont visés par la preuve ; **aucun `apply` réel** n'a été exécuté sur un cloud (un `apply` sur AWS, Azure et Google est décidé depuis le 2026-11-30 et attend les comptes et le plafond de dépense du fondateur). Preuve reproductible : `scripts/ops/terraform_plan_proof.py --execute` (rapport daté par exemple de module ; un `plan` non rejoué ou qui exige des identifiants reste NON TESTÉ ou ÉCHOUÉ, jamais présenté comme réussi).
 

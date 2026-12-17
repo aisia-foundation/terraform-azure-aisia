@@ -41,6 +41,11 @@ variable "node_count" {
   description = "Nombre de nœuds du pool système AKS."
   type        = number
   default     = 1
+
+  validation {
+    condition     = var.node_count >= 0 && floor(var.node_count) == var.node_count
+    error_message = "node_count doit être un entier positif ou nul."
+  }
 }
 
 variable "image_registry" {
@@ -52,7 +57,7 @@ variable "image_registry" {
 variable "image_tag" {
   description = "Tag d'image AISIA à déployer (utilisé pour le tagging Azure)."
   type        = string
-  default     = "v6.14.51"
+  default     = "v6.14.52"
 }
 
 variable "domain" {
@@ -196,16 +201,18 @@ variable "gpu_pools" {
   }
 
   validation {
-    condition     = alltrue([for p in values(var.gpu_pools) : p.node_count >= 0 && p.model_disk_gb >= 100])
-    error_message = "gpu_pools[*] : node_count >= 0 et model_disk_gb >= 100."
+    condition     = alltrue([for p in values(var.gpu_pools) : p.node_count >= 0 && floor(p.node_count) == p.node_count && p.model_disk_gb >= 100 && floor(p.model_disk_gb) == p.model_disk_gb])
+    error_message = "gpu_pools[*] : node_count et model_disk_gb doivent être des entiers, respectivement >= 0 et >= 100."
   }
 
   validation {
     condition = alltrue([
       for p in values(var.gpu_pools) :
-      p.min_nodes >= 0 && p.min_nodes <= p.node_count && p.node_count <= coalesce(p.max_nodes, max(p.node_count, 1))
+      p.min_nodes >= 0 && floor(p.min_nodes) == p.min_nodes &&
+      (p.max_nodes == null ? true : floor(p.max_nodes) == p.max_nodes) &&
+      p.min_nodes <= p.node_count && p.node_count <= coalesce(p.max_nodes, max(p.node_count, 1))
     ])
-    error_message = "gpu_pools[*] : min_nodes <= node_count <= max_nodes est exigé."
+    error_message = "gpu_pools[*] : les bornes doivent être entières et respecter min_nodes <= node_count <= max_nodes."
   }
 }
 

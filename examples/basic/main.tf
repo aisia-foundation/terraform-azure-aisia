@@ -26,14 +26,14 @@ provider "azurerm" {
 # L1 — substrat AKS (1 nœud système, profil S)
 ###############################################################################
 module "aisia_aks" {
-  # Registre HCP privé (nécessite credentials) :
+  # Registre public Terraform :
   #   source  = "aisia-foundation/aisia/azure"
-  #   version = "6.14.51"
+  #   version = "6.14.52"
   source = "../../"
 
   org_id      = "acme"
   service_key = "C1"
-  image_tag   = "v6.14.51"
+  image_tag   = "v6.14.52"
   tier        = "saas"
 
   location       = "francecentral"
@@ -60,8 +60,8 @@ module "aisia_aks" {
 #
 # module "aisia_app" {
 #   source  = "aisia-foundation/cluster/aisia"
-#   version = "6.14.51"
-#   image_tag = "v6.14.51"
+#   version = "6.14.52"
+#   image_tag = "v6.14.52"
 #   tier      = "saas"
 #   domain    = "acme.aisia.fr"
 # }
